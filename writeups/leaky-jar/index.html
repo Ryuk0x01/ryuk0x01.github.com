@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeakyJar — CSRF on the Share Endpoint — ryuk0x01</title>
+  <meta name="description" content="Top 3 in the Intigriti June 2026 bonus challenge: a missing CSRF token on /share let an authenticated admin bot hand over its private recipe vault." />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" id="themeColor" content="#080808" />
+  <script>
+    (function () {
+      var theme = "dark";
+      try {
+        var forced = new URL(window.location.href).searchParams.get("theme");
+        var stored = localStorage.getItem("ryuk0x01-theme");
+        if (forced === "light" || forced === "dark") theme = forced;
+        else if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: light)").matches) theme = "light";
+      } catch (err) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ryuk0x01" />
+  <meta property="og:title" content="LeakyJar — CSRF on the Share Endpoint — ryuk0x01" />
+  <meta property="og:description" content="Top 3 in the Intigriti June 2026 bonus challenge: a missing CSRF token on /share let an authenticated admin bot hand over its private recipe vault." />
+  <meta property="og:image" content="../../assets/images/avatar.webp" />
+  <meta property="article:published_time" content="2026-07-02" />
+  <meta property="article:section" content="CTF · Web" />
+  <meta property="article:tag" content="Intigriti" />
+  <meta property="article:tag" content="CSRF" />
+  <meta property="article:tag" content="Web security" />
+  <meta property="article:tag" content="Access control" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LeakyJar — CSRF on the Share Endpoint — ryuk0x01" />
+  <meta name="twitter:description" content="Top 3 in the Intigriti June 2026 bonus challenge: a missing CSRF token on /share let an authenticated admin bot hand over its private recipe vault." />
+  <meta name="twitter:image" content="../../assets/images/avatar.webp" />
+  <meta name="twitter:creator" content="@Ryuk0x01" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <link rel="stylesheet" href="../../tools/pygments.css" />
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LeakyJar — CSRF on the Share Endpoint",
+  "description": "Top 3 in the Intigriti June 2026 bonus challenge: a missing CSRF token on /share let an authenticated admin bot hand over its private recipe vault.",
+  "datePublished": "2026-07-02",
+  "dateModified": "2026-07-02",
+  "articleSection": "CTF · Web",
+  "keywords": "Intigriti, CSRF, Web security, Access control",
+  "image": "../../assets/images/avatar.webp",
+  "author": {
+    "@type": "Person",
+    "name": "Soufiane Hachimi",
+    "alternateName": "ryuk0x01"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Soufiane Hachimi",
+    "alternateName": "ryuk0x01"
+  }
+}
+  </script>
+</head>
+<body id="top" data-root="../../">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="../../index.html" class="brand" aria-label="ryuk0x01 — home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">ryuk0x01</span>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="../../index.html#about" class="nav__link">About</a>
+        <a href="../../index.html#expertise" class="nav__link">Expertise</a>
+        <a href="../../index.html#work" class="nav__link">Work</a>
+        <a href="../" class="nav__link is-current">Writeups</a>
+        <a href="../../index.html#contact" class="nav__link">Contact</a>
+        <div class="nav__foot">
+          <a href="mailto:ryuk0x01@gmail.com">ryuk0x01@gmail.com</a>
+          <span>Oujda, Morocco</span>
+        </div>
+      </nav>
+      <div class="nav__end">
+        <div class="nav__tools">
+          <button class="nav__tool nav__tool--palette" type="button" data-palette-open aria-label="Open command palette" title="Search — ⌘K">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+            <kbd>⌘K</kbd>
+          </button>
+          <button class="nav__tool theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme" title="Switch to light theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3M5.21 5.21l2.12 2.12M18.79 5.21l-2.12 2.12M5.21 18.79l2.12-2.12M18.79 18.79l-2.12-2.12"></path></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+          </button>
+        </div>
+        <a href="mailto:ryuk0x01@gmail.com" class="nav__mail">Email <span aria-hidden="true">↗</span></a>
+        <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="doc">
+    <div class="container">
+      <nav class="doc__crumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Home</a><span aria-hidden="true">/</span>
+        <a href="../">Writeups</a><span aria-hidden="true">/</span>
+        <span aria-current="page">CTF · Web</span>
+      </nav>
+
+      <header class="doc__head">
+        <p class="doc__meta">
+          <span class="doc__cat">CTF · Web</span>
+          <span><time datetime="2026-07-02">02 Jul 2026</time></span>
+          <span>5 min read</span>
+        </p>
+        <h1 class="doc__title">LeakyJar — CSRF on the Share Endpoint</h1>
+        <p class="doc__lede">Top 3 in the Intigriti June 2026 bonus challenge: a missing CSRF token on /share let an authenticated admin bot hand over its private recipe vault.</p>
+        <ul class="doc__tags"><li>Intigriti</li><li>CSRF</li><li>Web security</li><li>Access control</li></ul>
+      </header>
+
+      <div class="doc__layout">
+        <aside class="doc__aside">
+          <nav class="toc" aria-label="Table of contents">
+            <p class="toc__label">Contents</p>
+            <ol class="toc__list"><li><a href="#the-challenge">The challenge</a></li><li><a href="#mapping-the-features">Mapping the features</a></li><li><a href="#the-share-endpoint">The share endpoint</a></li><li><a href="#forming-the-hypothesis">Forming the hypothesis</a></li><li><a href="#building-the-page">Building the page</a></li><li><a href="#delivering-it">Delivering it</a></li><li><a href="#getting-the-flag">Getting the flag</a></li><li><a href="#root-cause">Root cause</a></li><li><a href="#remediation">Remediation</a></li><li><a href="#takeaways">Takeaways</a></li></ol>
+          </nav>
+          <a class="doc__back" href="../"><span aria-hidden="true">←</span> All writeups</a>
+        </aside>
+
+        <div class="doc__body">
+          <details class="toc-mobile">
+            <summary>Contents <span>10 sections</span></summary>
+            <ol class="toc__list"><li><a href="#the-challenge">The challenge</a></li><li><a href="#mapping-the-features">Mapping the features</a></li><li><a href="#the-share-endpoint">The share endpoint</a></li><li><a href="#forming-the-hypothesis">Forming the hypothesis</a></li><li><a href="#building-the-page">Building the page</a></li><li><a href="#delivering-it">Delivering it</a></li><li><a href="#getting-the-flag">Getting the flag</a></li><li><a href="#root-cause">Root cause</a></li><li><a href="#remediation">Remediation</a></li><li><a href="#takeaways">Takeaways</a></li></ol>
+          </details>
+
+          <article class="prose">
+<h2 id="the-challenge">The challenge<a class="h-anchor" href="#the-challenge" aria-label="Link to this section">#</a></h2>
+<p>LeakyJar was the June 2026 Intigriti bonus challenge. The goal was to read the administrator's secret recipe — and the flag inside it. I finished in the top three.</p>
+<p>The application looked like a simple recipe platform: public recipes, a user directory, a private recipe box, and a report form that sent URLs to an administrator bot. There was no obvious injection point and nothing in the public pages worth attacking. The way in was a state-changing action that trusted the browser a little too much.</p>
+<p>This is how I mapped the application, found an unprotected <code>/share</code> endpoint, and used the report bot to make the administrator share their vault with my account.</p>
+<h2 id="mapping-the-features">Mapping the features<a class="h-anchor" href="#mapping-the-features" aria-label="Link to this section">#</a></h2>
+<p>I started with the homepage and worked through every feature before trying anything.</p>
+<ul>
+<li><strong>Recipes</strong> — public recipes.</li>
+<li><strong>Bakers</strong> — the registered user list.</li>
+<li><strong>My Recipe Box</strong> — a private vault for personal recipes.</li>
+<li><strong>Report a Recipe</strong> — submit a URL for the administrator bot to review.</li>
+</ul>
+<p>Public recipes and the user list were read-only, but the Bakers page turned out to be useful later: <code>/share</code> needs a valid target username. The only feature that changed state was the recipe box, which let an authenticated user store recipes and share the entire vault with another user.</p>
+<figure><img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*SncFnMXoOWJCuny2meycNw.png" alt="Homepage showing the main application features." width="1400" height="657" loading="lazy" decoding="async" /><figcaption>Homepage showing the main application features.</figcaption></figure>
+<p>That made the recipe box the natural place to look next.</p>
+<h2 id="the-share-endpoint">The share endpoint<a class="h-anchor" href="#the-share-endpoint" aria-label="Link to this section">#</a></h2>
+<p><strong>Share my Recipe Box</strong> submits a normal HTML form: a <code>POST</code> to <code>/share</code>, with the target username as the only user-controlled value.</p>
+<figure><img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*WwgCXOvnWjm2pO237ForXg.png" alt="The Recipe Box page, where a user stores and shares private recipes." width="1400" height="638" loading="lazy" decoding="async" /><figcaption>The Recipe Box page, where a user stores and shares private recipes.</figcaption></figure>
+<p>Two things stood out in the form source:</p>
+<ol>
+<li>It contains no hidden fields — no anti-CSRF token, no nonce, no request identifier.</li>
+<li>The action grants another user access to the owner's private vault.</li>
+</ol>
+<p>At that stage the missing token was an observation, not a conclusion. Plenty of applications validate the request some other way. But it made <code>/share</code> the endpoint worth testing.</p>
+<figure><img src="https://miro.medium.com/v2/resize:fit:1380/format:webp/1*ZqQ85HtMqO53zdNHxrpHUg.png" alt="The share form: a POST to /share with only the target username." width="690" height="108" loading="lazy" decoding="async" /><figcaption>The share form: a POST to /share with only the target username.</figcaption></figure>
+<h2 id="forming-the-hypothesis">Forming the hypothesis<a class="h-anchor" href="#forming-the-hypothesis" aria-label="Link to this section">#</a></h2>
+<p>The application also had a built-in way to make an authenticated browser visit an attacker-controlled page: <strong>Report a Recipe</strong>. Submit a URL, and the administrator bot opens it while logged in.</p>
+<p>Put together, the pieces suggested a standard CSRF chain:</p>
+<blockquote>
+<p>If the bot can be sent to a page I control, and <code>/share</code> accepts a cross-site <code>POST</code> based only on the session cookie, the administrator's browser will perform the share for me.</p>
+</blockquote>
+<p>Nothing about that hypothesis had been proven yet. The next step was to check whether <code>/share</code> actually accepted the request from another origin.</p>
+<figure><img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*wLTPWQHM3vSx_Ueg37IJ2A.png" alt="The /share request carries only the target username, with no request validation parameter." width="1400" height="501" loading="lazy" decoding="async" /><figcaption>The /share request carries only the target username, with no request validation parameter.</figcaption></figure>
+<h2 id="building-the-page">Building the page<a class="h-anchor" href="#building-the-page" aria-label="Link to this section">#</a></h2>
+<p>I built a small HTML page that contained a form posting to <code>/share</code> with my username, plus a script that submitted it automatically when the page loaded. No clicks, no user interaction.</p>
+<p>If the endpoint accepted cross-site requests, the administrator's browser would attach the session cookie on its own. From the server's perspective, the request would look like an action the administrator had chosen to take.</p>
+<figure><img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*AnVa7q1u0gi5A9tnX1edbg.png" alt="The auto-submitting page used to trigger the cross-site POST." width="973" height="306" loading="lazy" decoding="async" /><figcaption>The auto-submitting page used to trigger the cross-site POST.</figcaption></figure>
+<h2 id="delivering-it">Delivering it<a class="h-anchor" href="#delivering-it" aria-label="Link to this section">#</a></h2>
+<p>I hosted the page on a public server and submitted its URL through <strong>Report a Recipe</strong>. When the bot visited the URL, it rendered the page, and the script submitted the hidden form to <code>/share</code>.</p>
+<p>Because the bot was already authenticated, the request carried its session. The application processed it as a legitimate share and granted my account access to the administrator's private recipe box.</p>
+<figure><img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*Ze2BcqycMjJH5dhHTjHVCw.png" alt="Submitting the attacker-controlled URL to the review bot." width="1359" height="656" loading="lazy" decoding="async" /><figcaption>Submitting the attacker-controlled URL to the review bot.</figcaption></figure>
+<h2 id="getting-the-flag">Getting the flag<a class="h-anchor" href="#getting-the-flag" aria-label="Link to this section">#</a></h2>
+<p>Back in <strong>My Recipe Box</strong>, the administrator's recipes appeared in the shared section. Among them was the <strong>Master Baker's Secret Recipe</strong>, which contained the flag.</p>
+<figure><img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*IEMovOvc0USlh1z86R6XVQ.png" alt="The administrator's vault now shared with the attacker account." width="1400" height="790" loading="lazy" decoding="async" /><figcaption>The administrator's vault now shared with the attacker account.</figcaption></figure>
+<div class="code-block" data-lang="plain"><div class="code-block__bar"><span class="code-block__lang">plain</span><button class="code-block__copy" type="button" data-copy>Copy</button></div><div class="codehilite"><pre><span></span><code>INTIGRITI{019ef404-1e44-7748-bdcf-ca7b12dbfee0}
+</code></pre></div></div>
+
+<h2 id="root-cause">Root cause<a class="h-anchor" href="#root-cause" aria-label="Link to this section">#</a></h2>
+<p><code>/share</code> is a sensitive state-changing action with no CSRF protection. It authenticates the request from the session cookie alone and never verifies that the request came from the application itself. Any page on the internet could therefore submit it on behalf of a logged-in user.</p>
+<p>The report bot did not create the vulnerability — it removed the last obstacle. Without CSRF protection, an attacker only needs the victim's browser to load a page.</p>
+<h2 id="remediation">Remediation<a class="h-anchor" href="#remediation" aria-label="Link to this section">#</a></h2>
+<p>The usual layered defences apply, and more than one of them should be present:</p>
+<ul>
+<li><strong>Synchronizer tokens</strong> — include a per-session, unpredictable token in the form and validate it on <code>POST</code>. A cross-site page cannot read it.</li>
+<li><strong>Origin and Referer checks</strong> — reject state-changing requests whose origin is not the application. Treat missing headers as a rejection for sensitive actions.</li>
+<li><strong>SameSite cookies</strong> — <code>SameSite=Lax</code> or <code>Strict</code> prevents the cookie from riding along on most cross-site form posts.</li>
+<li><strong>Confirmation for high-impact actions</strong> — sharing an entire vault is not a one-click operation. A confirmation step, or a re-authentication prompt, limits accidental and forged shares.</li>
+<li><strong>Scope the share</strong> — sharing a single recipe is a smaller primitive than sharing the whole box. Design the action to grant the minimum access required.</li>
+</ul>
+<h2 id="takeaways">Takeaways<a class="h-anchor" href="#takeaways" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A missing CSRF token on a state-changing endpoint is worth chasing, especially when a bot or admin visits user-supplied URLs.</li>
+<li>The report feature was not the bug, but it was the delivery mechanism. Attack surface includes every place an authenticated browser can be pointed.</li>
+<li>A private vault is only private if the action that shares it verifies intent.</li>
+<li>CSRF defences belong on the server. Hiding the form or requiring a click in the UI does not stop a cross-site request.</li>
+</ul>
+          </article>
+
+          <footer class="doc__foot">
+            <div class="author">
+              <span class="author__label">Written by</span>
+              <p class="author__name"><a href="../../index.html#about">Soufiane Hachimi</a></p>
+              <p class="author__bio">Offensive security researcher in Oujda, Morocco. Web application security, Active Directory and lab machines.</p>
+            </div>
+            <a class="btn btn--line" href="../">← All writeups</a>
+          </footer>
+
+          <nav class="pager" aria-label="More writeups">
+            <a class="pager__link pager__link--newer" href="../idor-methodology/"><span class="pager__label">Newer</span><span class="pager__title">IDOR — A Practical Testing Methodology</span></a>
+            <span class="pager__empty">older</span>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> Soufiane Hachimi</span>
+      <span class="footer__mid">Oujda, Morocco</span>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+  <script src="../../script.js"></script>
+</body>
+</html>

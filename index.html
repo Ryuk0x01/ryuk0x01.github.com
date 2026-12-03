@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soufiane Hachimi — Offensive Security & Penetration Testing</title>
+  <meta name="description"
+    content="Soufiane Hachimi (ryuk0x01) — security researcher and computer science student in Oujda, Morocco. Web security, binary exploitation, CTFs and security tooling." />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" id="themeColor" content="#080808" />
+
+  <script>
+    (function () {
+      var theme = "dark";
+      try {
+        var forced = new URL(window.location.href).searchParams.get("theme");
+        var stored = localStorage.getItem("ryuk0x01-theme");
+        if (forced === "light" || forced === "dark") theme = forced;
+        else if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: light)").matches) theme = "light";
+      } catch (err) { }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ryuk0x01" />
+  <meta property="og:title" content="Soufiane Hachimi — Security Researcher" />
+  <meta property="og:description"
+    content="Breaking systems to build them better. Web security, binary exploitation and security research." />
+  <meta property="og:image" content="assets/images/avatar.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Soufiane Hachimi — Security Researcher" />
+  <meta name="twitter:description"
+    content="Breaking systems to build them better. Web security, binary exploitation and security research." />
+  <meta name="twitter:image" content="assets/images/avatar.webp" />
+  <meta name="twitter:creator" content="@Ryuk0x01" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Soufiane Hachimi",
+      "alternateName": "ryuk0x01",
+      "jobTitle": "Security Researcher",
+      "description": "Security researcher and computer science student focused on web application security, Active Directory and binary exploitation.",
+      "email": "mailto:ryuk0x01@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Oujda",
+        "addressCountry": "MA"
+      },
+      "knowsAbout": ["Web application security", "Active Directory", "Binary exploitation", "CTF", "Penetration testing"],
+      "sameAs": [
+        "https://github.com/Ryuk0x01",
+        "https://linkedin.com/in/soufiane-hachimi",
+        "https://medium.com/@Ryuk0x01",
+        "https://app.hackthebox.com/users/2802724",
+        "https://ctftime.org/user/246715",
+        "https://x.com/Ryuk0x01"
+      ]
+    }
+  </script>
+</head>
+
+<body data-root="">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ── Navigation ─────────────────────────────────────────── -->
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="#home" class="brand" aria-label="ryuk0x01 — home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">ryuk0x01</span>
+      </a>
+
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="#about" class="nav__link">About</a>
+        <a href="#expertise" class="nav__link">Expertise</a>
+        <a href="#work" class="nav__link">Work</a>
+        <a href="writeups/" class="nav__link">Writeups</a>
+        <a href="#contact" class="nav__link">Contact</a>
+
+        <div class="nav__foot">
+          <a href="mailto:ryuk0x01@gmail.com">ryuk0x01@gmail.com</a>
+          <span>Oujda, Morocco</span>
+        </div>
+      </nav>
+
+      <div class="nav__end">
+        <div class="nav__tools">
+          <button class="nav__tool nav__tool--palette" type="button" data-palette-open aria-label="Open command palette"
+            title="Search — ⌘K">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.6-3.6"></path>
+            </svg>
+            <kbd>⌘K</kbd>
+          </button>
+          <button class="nav__tool theme-toggle" type="button" data-theme-toggle aria-pressed="false"
+            aria-label="Switch to light theme" title="Switch to light theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5"></circle>
+              <path
+                d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3M5.21 5.21l2.12 2.12M18.79 5.21l-2.12 2.12M5.21 18.79l2.12-2.12M18.79 18.79l-2.12-2.12">
+              </path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+              aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+            </svg>
+          </button>
+        </div>
+        <a href="mailto:ryuk0x01@gmail.com" class="nav__mail">Email <span aria-hidden="true">↗</span></a>
+        <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ── Hero ─────────────────────────────────────────────── -->
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero__meta reveal">
+          <span>Soufiane Hachimi — Portfolio 2026</span>
+          <span class="hero__meta-mid">Oujda, MA · 34.68°N 1.91°W</span>
+          <span class="hero__status"><span class="dot" aria-hidden="true"></span>Open to internships</span>
+        </div>
+
+        <h1 class="hero__title reveal" data-delay="60">
+          Penetration Testing<br />
+          & <em>Offensive Security.</em>
+        </h1>
+
+        <div class="hero__body reveal" data-delay="120">
+          <div class="hero__intro">
+            <p class="hero__lead">
+              I'm Soufiane Hachimi, a junior penetration tester focused on web
+              application and API security, Active Directory, and security research.
+              I build security tools, investigate vulnerabilities, and document
+              practical findings through labs, CTFs, and personal projects.
+            </p>
+            <div class="hero__actions">
+              <a href="#work" class="btn btn--solid">
+                See selected work <span aria-hidden="true">↘</span>
+              </a>
+              <a href="https://medium.com/@Ryuk0x01" target="_blank" rel="noopener" class="btn btn--line">
+                Read my writing <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <dl class="facts">
+            <div class="facts__row">
+              <dt>Role</dt>
+              <dd>Offensive Security &amp; Pentesting</dd>
+            </div>
+            <div class="facts__row">
+              <dt>Focus</dt>
+              <dd>Web · Linux · Active Directory · Windows</dd>
+            </div>
+            <div class="facts__row">
+              <dt>Labs</dt>
+              <dd>Hack The Box · PortSwigger · CTFs</dd>
+            </div>
+            <!-- <div class="facts__row">
+              <dt>Recognition</dt>
+              <dd>Top 3 — Intigriti LeakyJar</dd>
+            </div> -->
+            <div class="facts__row">
+              <dt>Status</dt>
+              <dd>Learning &amp; building</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero__socials reveal" data-delay="180">
+          <span class="hero__socials-label">Elsewhere</span>
+          <a href="https://github.com/Ryuk0x01" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://linkedin.com/in/soufiane-hachimi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://app.hackthebox.com/users/2802724" target="_blank" rel="noopener">Hack The Box</a>
+          <a href="https://ctftime.org/user/246715" target="_blank" rel="noopener">CTFtime</a>
+          <a href="https://x.com/Ryuk0x01" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── About ────────────────────────────────────────────── -->
+    <section class="section" id="about">
+      <div class="container">
+        <header class="sec-head reveal">
+          <span class="sec-head__label">01 / About</span>
+          <h2 class="sec-head__title">Curious by default,<br /><em>methodical</em> by practice.</h2>
+        </header>
+
+        <div class="about">
+          <figure class="about__figure reveal">
+            <div class="about__frame">
+              <img src="assets/images/kk.jpeg" alt="Soufiane Hachimi's avatar" width="498" height="371"
+                loading="lazy" />
+            </div>
+            <figcaption>
+              <span>Soufiane Hachimi</span>
+              <span>Oujda, Morocco</span>
+            </figcaption>
+          </figure>
+
+          <div class="about__text reveal" data-delay="80">
+            <p class="about__lead">
+              I like understanding how systems work, finding where their assumptions break,
+              and building things along the way.
+            </p>
+            <p>
+              Most of what I know comes from CTFs, security labs, personal projects and
+              vulnerability research. I reproduce the attack, take it apart, and write it up
+              so the lesson actually sticks.
+            </p>
+            <p>
+              My focus is web application security and Active Directory — how sessions,
+              roles and object references are trusted, and how one wrong assumption turns
+              into domain-wide access.
+            </p>
+            <p>
+              My approach is simple: learn the normal behaviour first, then question every
+              boundary. Authentication. Authorization. Trust. Then prove it on a lab machine
+              or in a CTF, and write down exactly how it happened.
+            </p>
+
+            <blockquote class="quote">
+              Break things. Understand why they broke. Build them better.
+            </blockquote>
+
+            <div class="about__facts">
+              <div class="mini-fact">
+                <span>Based in</span>
+                <strong>Oujda, Morocco</strong>
+              </div>
+              <div class="mini-fact">
+                <span>Studying</span>
+                <strong>CS &amp; Software Engineering</strong>
+              </div>
+              <div class="mini-fact">
+                <span>Focus</span>
+                <strong>Web · Linux · Active Directory · Windows</strong>
+              </div>
+              <div class="mini-fact">
+                <span>Currently</span>
+                <strong>HTB machines &amp; CTFs</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Expertise ────────────────────────────────────────── -->
+    <section class="section" id="expertise">
+      <div class="container">
+        <header class="sec-head reveal">
+          <span class="sec-head__label">02 / Expertise</span>
+          <h2 class="sec-head__title">What I <em>work on.</em></h2>
+        </header>
+
+        <div class="rows">
+          <article class="row reveal">
+            <span class="row__num">01</span>
+            <h3 class="row__title">Web Application Security</h3>
+            <p class="row__desc">
+              Hunting logic flaws, broken access control and authentication issues across
+              web apps and APIs, with a bias for the bugs scanners miss.
+            </p>
+            <span class="row__tags">IDOR · CSRF · SSRF · Race conditions · API</span>
+          </article>
+
+          <article class="row reveal" data-delay="60">
+            <span class="row__num">02</span>
+            <h3 class="row__title">Active Directory</h3>
+            <p class="row__desc">
+              Enumerating, attacking and hardening AD: BloodHound paths, Kerberos abuse,
+              delegation, ACLs and the misconfigurations that hand over a domain.
+            </p>
+            <span class="row__tags">BloodHound · Kerberos · ACLs · Impacket</span>
+          </article>
+
+          <article class="row reveal" data-delay="120">
+            <span class="row__num">03</span>
+            <h3 class="row__title">Windows &amp; Linux Machines</h3>
+            <p class="row__desc">
+              Taking Hack The Box and lab machines end to end: enumeration, privilege
+              escalation, lateral movement, and the write-up afterwards.
+            </p>
+            <span class="row__tags">HTB · PrivEsc · WinPEAS · Linux</span>
+          </article>
+
+          <article class="row reveal" data-delay="180">
+            <span class="row__num">04</span>
+            <h3 class="row__title">Binary Exploitation</h3>
+            <p class="row__desc">
+              Learning low-level exploitation through vulnerable binaries, GDB, memory
+              analysis and CTF challenges. From the first crash to control.
+            </p>
+            <span class="row__tags">GDB · Memory · Pwn · Reverse</span>
+          </article>
+
+          <article class="row reveal" data-delay="120">
+            <span class="row__num">05</span>
+            <h3 class="row__title">Security Research</h3>
+            <p class="row__desc">
+              Investigating odd behaviour, testing assumptions and documenting findings
+              through detailed, reproducible write-ups.
+            </p>
+            <span class="row__tags">OSINT · Malware · Privesc · Write-ups</span>
+          </article>
+
+          <article class="row reveal" data-delay="180">
+            <span class="row__num">06</span>
+            <h3 class="row__title">Software Development</h3>
+            <p class="row__desc">
+              Building tools and applications with Python, Java, Rust and Dart. Automation
+              for recon, analysis and everyday problems.
+            </p>
+            <span class="row__tags">Python · Java · Rust · Dart / Flutter</span>
+          </article>
+        </div>
+
+        <div class="toolkit reveal">
+          <div class="toolkit__col">
+            <span class="toolkit__label">Offensive</span>
+            <p>Burp Suite, ffuf, sqlmap, Nmap, Metasploit, BloodHound, Impacket, NetExec, Hashcat</p>
+          </div>
+          <div class="toolkit__col">
+            <span class="toolkit__label">Development</span>
+            <p>Python, Java, Rust, Javascript, Go, C, Git, Bash</p>
+          </div>
+          <div class="toolkit__col">
+            <span class="toolkit__label">Research</span>
+            <p>Wireshark, Volatility, YARA, GDB, Docker, OSINT</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Selected work ────────────────────────────────────── -->
+    <section class="section section--work" id="work">
+      <div class="container">
+        <header class="sec-head reveal">
+          <span class="sec-head__label">03 / Selected work</span>
+          <h2 class="sec-head__title">Built to be used,<br /><em>not just demoed.</em></h2>
+        </header>
+
+        <div class="work-grid">
+          <a class="project reveal" href="https://github.com/Ryuk0x01/defuse" target="_blank" rel="noopener">
+            <div class="project__top">
+              <span class="project__num">01</span>
+              <span class="project__lang">Python</span>
+            </div>
+            <h3 class="project__title">Defuse</h3>
+            <p class="project__desc">
+              Automated malware discovery, C2 indicator extraction and host remediation.
+              Give it a filename and it finds the payload, kills the process and strips persistence.
+            </p>
+            <div class="project__foot">
+              <span class="project__tags">Malware response · C2 extraction · Registry cleanup</span>
+              <span class="project__arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+
+          <a class="project reveal" data-delay="60" href="https://github.com/Ryuk0x01/vuln-hunter" target="_blank"
+            rel="noopener">
+            <div class="project__top">
+              <span class="project__num">02</span>
+              <span class="project__lang">Web · Report</span>
+            </div>
+            <h3 class="project__title">VulnHunter</h3>
+            <p class="project__desc">
+              A full OWASP Top 10 assessment of OWASP Juice Shop: six vulnerabilities exploited
+              and documented with request-level reproduction steps.
+            </p>
+            <div class="project__foot">
+              <span class="project__tags">SQLi · XSS · Access control · Reporting</span>
+              <span class="project__arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+
+          <a class="project reveal" href="https://github.com/Ryuk0x01/osint-master" target="_blank" rel="noopener">
+            <div class="project__top">
+              <span class="project__num">03</span>
+              <span class="project__lang">Python</span>
+            </div>
+            <h3 class="project__title">OSINT Master</h3>
+            <p class="project__desc">
+              A passive reconnaissance CLI that profiles IP addresses, usernames and domains
+              through public APIs, with structured output for follow-up analysis.
+            </p>
+            <div class="project__foot">
+              <span class="project__tags">OSINT · API integration · Recon</span>
+              <span class="project__arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+
+          <a class="project reveal" data-delay="60" href="https://github.com/Ryuk0x01/image-inspector" target="_blank"
+            rel="noopener">
+            <div class="project__top">
+              <span class="project__num">04</span>
+              <span class="project__lang">Python</span>
+            </div>
+            <h3 class="project__title">Image Inspector</h3>
+            <p class="project__desc">
+              A forensics CLI that pulls EXIF and GPS metadata, then detects payloads hidden
+              with LSB steganography or appended after the end of the file.
+            </p>
+            <div class="project__foot">
+              <span class="project__tags">Forensics · Steganography · EXIF</span>
+              <span class="project__arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+
+          <a class="project reveal" href="https://github.com/Ryuk0x01/0-shell" target="_blank" rel="noopener">
+            <div class="project__top">
+              <span class="project__num">05</span>
+              <span class="project__lang">Rust</span>
+            </div>
+            <h3 class="project__title">0-shell</h3>
+            <p class="project__desc">
+              A Unix-like shell written from scratch in Rust — command parsing, built-ins,
+              process handling and file system calls, without leaning on bash.
+            </p>
+            <div class="project__foot">
+              <span class="project__tags">Rust · Systems · Process control</span>
+              <span class="project__arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+
+          <a class="project reveal" data-delay="60" href="https://github.com/Ryuk0x01/java-localserver" target="_blank"
+            rel="noopener">
+            <div class="project__top">
+              <span class="project__num">06</span>
+              <span class="project__lang">Java</span>
+            </div>
+            <h3 class="project__title">Java HTTP Server</h3>
+            <p class="project__desc">
+              An HTTP/1.1 server built in pure Java: static files, uploads, CGI, sessions,
+              virtual hosts and multiple listeners, no frameworks involved.
+            </p>
+            <div class="project__foot">
+              <span class="project__tags">Java · HTTP/1.1 · Networking</span>
+              <span class="project__arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="work-foot reveal">
+          <p>More experiments, tools and half-finished ideas live on GitHub.</p>
+          <a class="btn btn--line" href="https://github.com/Ryuk0x01?tab=repositories" target="_blank" rel="noopener">
+            View all repositories <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Writing ──────────────────────────────────────────── -->
+    <section class="section" id="writeups">
+      <div class="container">
+        <header class="sec-head reveal">
+          <span class="sec-head__label">04 / Writeups</span>
+          <h2 class="sec-head__title">Field notes from the<br /><em>breaking side.</em></h2>
+        </header>
+
+        <a class="medium reveal" href="https://medium.com/@Ryuk0x01" target="_blank" rel="noopener">
+          <div class="medium__copy">
+            <span class="medium__label">Medium — @Ryuk0x01</span>
+            <h3>CTF write-ups, methodology and research notes.</h3>
+            <p>I publish what I learn: the recon, the dead ends, the bug, and how to reproduce it.</p>
+          </div>
+          <span class="medium__arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <div class="latest reveal" data-delay="80">
+          <div class="latest__head">
+            <span>Latest write-ups</span>
+            <a href="writeups/">View all <span aria-hidden="true">↗</span></a>
+          </div>
+
+          <a class="latest__item" href="writeups/halloween-store/">
+            <span class="latest__date">22 Oct 2026</span>
+            <span class="latest__title">Halloween Store — Race Condition in Coupon Logic</span>
+            <span class="latest__tags">Intigriti · Race condition · Business logic</span>
+            <span class="latest__arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <!-- <a class="latest__item" href="writeups/idor-methodology/">
+            <span class="latest__date">02 Oct 2026</span>
+            <span class="latest__title">IDOR Explained — Methodology &amp; PortSwigger Lab</span>
+            <span class="latest__tags">Web security · Access control · Methodology</span>
+            <span class="latest__arrow" aria-hidden="true">↗</span>
+          </a> -->
+
+          <a class="latest__item" href="writeups/leaky-jar/">
+            <span class="latest__date">02 Jul 2026</span>
+            <span class="latest__title">LeakyJar — CSRF on the Share Endpoint</span>
+            <span class="latest__tags">Intigriti · CSRF · Top 3 finish</span>
+            <span class="latest__arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Contact ──────────────────────────────────────────── -->
+    <section class="section section--contact" id="contact">
+      <div class="container">
+        <header class="sec-head reveal">
+          <span class="sec-head__label">05 / Contact</span>
+          <h2 class="sec-head__title">Let's build something<br /><em>worth breaking.</em></h2>
+        </header>
+
+        <div class="contact">
+          <div class="contact__main reveal">
+            <p class="contact__note">
+              Open to internships, collaborations, CTF teams and security conversations.
+              If you have an interesting problem, my inbox is open.
+            </p>
+
+            <a class="contact__email" href="mailto:ryuk0x01@gmail.com">ryuk0x01@gmail.com</a>
+
+            <div class="contact__actions">
+              <button class="copy" id="copyEmail" data-email="ryuk0x01@gmail.com">
+                <span id="copyEmailText">Copy address</span>
+              </button>
+              <a class="copy" href="mailto:ryuk0x01@gmail.com">Open mail client</a>
+            </div>
+          </div>
+
+          <nav class="elsewhere reveal" data-delay="80" aria-label="Social links">
+            <span class="elsewhere__label">Elsewhere</span>
+            <a href="https://github.com/Ryuk0x01" target="_blank" rel="noopener">GitHub <span
+                aria-hidden="true">↗</span></a>
+            <a href="https://linkedin.com/in/soufiane-hachimi" target="_blank" rel="noopener">LinkedIn <span
+                aria-hidden="true">↗</span></a>
+            <a href="https://medium.com/@Ryuk0x01" target="_blank" rel="noopener">Medium <span
+                aria-hidden="true">↗</span></a>
+            <a href="https://app.hackthebox.com/users/2802724" target="_blank" rel="noopener">Hack The Box <span
+                aria-hidden="true">↗</span></a>
+            <a href="https://ctftime.org/user/246715" target="_blank" rel="noopener">CTFtime <span
+                aria-hidden="true">↗</span></a>
+            <a href="https://x.com/Ryuk0x01" target="_blank" rel="noopener">X / Twitter <span
+                aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> Soufiane Hachimi</span>
+      <span class="footer__mid">Oujda, Morocco</span>
+      <a href="#home">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

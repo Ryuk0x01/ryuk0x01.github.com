@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Write-ups — Soufiane Hachimi (ryuk0x01)</title>
+  <meta name="description" content="Security write-ups by Soufiane Hachimi (ryuk0x01): web application vulnerabilities, CTF challenges, Active Directory and machine walkthroughs — with reproduction steps and remediation." />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" id="themeColor" content="#080808" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+
+  <script>
+    (function () {
+      var theme = "dark";
+      try {
+        var forced = new URL(window.location.href).searchParams.get("theme");
+        var stored = localStorage.getItem("ryuk0x01-theme");
+        if (forced === "light" || forced === "dark") theme = forced;
+        else if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: light)").matches) theme = "light";
+      } catch (err) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ryuk0x01" />
+  <meta property="og:title" content="Write-ups — Soufiane Hachimi" />
+  <meta property="og:description" content="Field notes from the breaking side: web security, CTFs and machine walkthroughs." />
+  <meta property="og:image" content="../assets/images/avatar.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Write-ups — Soufiane Hachimi" />
+  <meta name="twitter:description" content="Field notes from the breaking side: web security, CTFs and machine walkthroughs." />
+  <meta name="twitter:image" content="../assets/images/avatar.webp" />
+  <meta name="twitter:creator" content="@Ryuk0x01" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Write-ups — Soufiane Hachimi",
+      "description": "Security write-ups on web application vulnerabilities, CTF challenges and methodology.",
+      "author": { "@type": "Person", "name": "Soufiane Hachimi", "alternateName": "ryuk0x01" },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "url": "halloween-store/", "name": "Halloween Store — Race Condition in Coupon Logic" },
+          { "@type": "ListItem", "position": 2, "url": "idor-methodology/", "name": "IDOR Explained — Methodology, Techniques & PortSwigger Lab" },
+          { "@type": "ListItem", "position": 3, "url": "leaky-jar/", "name": "LeakyJar — CSRF on the Share Endpoint" }
+        ]
+      }
+    }
+  </script>
+</head>
+<body id="top" data-root="../">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="../index.html" class="brand" aria-label="ryuk0x01 — home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">ryuk0x01</span>
+      </a>
+
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="../index.html#about" class="nav__link">About</a>
+        <a href="../index.html#expertise" class="nav__link">Expertise</a>
+        <a href="../index.html#work" class="nav__link">Work</a>
+        <a href="./" class="nav__link is-current">Writeups</a>
+        <a href="../index.html#contact" class="nav__link">Contact</a>
+
+        <div class="nav__foot">
+          <a href="mailto:ryuk0x01@gmail.com">ryuk0x01@gmail.com</a>
+          <span>Oujda, Morocco</span>
+        </div>
+      </nav>
+
+      <div class="nav__end">
+        <div class="nav__tools">
+          <button class="nav__tool nav__tool--palette" type="button" data-palette-open aria-label="Open command palette" title="Search — ⌘K">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+            <kbd>⌘K</kbd>
+          </button>
+          <button class="nav__tool theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme" title="Switch to light theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3M5.21 5.21l2.12 2.12M18.79 5.21l-2.12 2.12M5.21 18.79l2.12-2.12M18.79 18.79l-2.12-2.12"></path></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+          </button>
+        </div>
+        <a href="mailto:ryuk0x01@gmail.com" class="nav__mail">Email <span aria-hidden="true">↗</span></a>
+        <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="hub">
+    <div class="container">
+      <nav class="doc__crumbs" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Writeups</span>
+      </nav>
+
+      <header class="hub__head">
+        <div class="hub__meta reveal">
+          <span>Archive · 03 entries</span>
+          <span>Web · CTF · Methodology</span>
+          <span><span class="dot" aria-hidden="true"></span>Updated Oct 2026</span>
+        </div>
+
+        <h1 class="hub__title reveal" data-delay="60">Field notes from<br />the <em>breaking side.</em></h1>
+
+        <div class="hub__intro reveal" data-delay="120">
+          <p>
+            Every bug here was reproduced, pulled apart, and written down. Web application
+            vulnerabilities, CTF challenges and the methodology behind them — with the
+            requests, the dead ends and the fix.
+          </p>
+          <a class="btn btn--line" href="https://medium.com/@Ryuk0x01" target="_blank" rel="noopener">
+            Also on Medium <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="entries">
+        <a class="entry reveal" href="halloween-store/">
+          <div class="entry__top">
+            <span class="entry__num">01</span>
+            <span class="entry__date">22 Oct 2026</span>
+            <span class="entry__read">10 min read</span>
+          </div>
+          <h2 class="entry__title">Halloween Store — Race Condition in Coupon Logic</h2>
+          <p class="entry__desc">
+            A concurrency flaw in coupon validation let the same promotional code apply
+            repeatedly. Using Burp Suite's parallel send, a €666 item checked out for €0.
+          </p>
+          <div class="entry__foot">
+            <span class="entry__tags">Intigriti · Race condition · Business logic</span>
+            <span class="entry__arrow" aria-hidden="true">↗</span>
+          </div>
+        </a>
+
+        <!-- <a class="entry reveal" data-delay="60" href="idor-methodology/">
+          <div class="entry__top">
+            <span class="entry__num">02</span>
+            <span class="entry__date">02 Oct 2026</span>
+            <span class="entry__read">11 min read</span>
+          </div>
+          <h2 class="entry__title">IDOR Explained — Methodology, Techniques &amp; PortSwigger Lab</h2>
+          <p class="entry__desc">
+            A practical guide to insecure direct object references: where object references
+            hide, how to test them systematically, and a full lab walkthrough.
+          </p>
+          <div class="entry__foot">
+            <span class="entry__tags">Web security · Access control · Methodology</span>
+            <span class="entry__arrow" aria-hidden="true">↗</span>
+          </div>
+        </a> -->
+
+        <a class="entry reveal" data-delay="120" href="leaky-jar/">
+          <div class="entry__top">
+            <span class="entry__num">03</span>
+            <span class="entry__date">02 Jul 2026</span>
+            <span class="entry__read">5 min read</span>
+          </div>
+          <h2 class="entry__title">LeakyJar — CSRF on the Share Endpoint</h2>
+          <p class="entry__desc">
+            Top 3 finish in the Intigriti June 2026 bonus challenge. A missing CSRF token on
+            <code>/share</code> let an admin bot hand over its private recipe vault.
+          </p>
+          <div class="entry__foot">
+            <span class="entry__tags">Intigriti · CSRF · Web security</span>
+            <span class="entry__arrow" aria-hidden="true">↗</span>
+          </div>
+        </a>
+      </div>
+
+      <aside class="hub__foot reveal">
+        <p>
+          More notes on web security, Active Directory and Hack The Box machines are on the
+          way. The long-form versions also live on Medium.
+        </p>
+        <a class="btn btn--line" href="../index.html#contact">Suggest a topic <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> Soufiane Hachimi</span>
+      <a href="../index.html">Home</a>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <script src="../script.js"></script>
+</body>
+</html>
